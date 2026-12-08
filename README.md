@@ -1,7 +1,45 @@
-# Ace MT6261D — Media Player (MP4 + Video Zoom/Pan + Landscape + Subtitles)
+# ace-mt6261
 
-Reverse-engineering workspace and native ARM7EJ-S media player for the **Ace keypad phone**
-(`MediaTek MT6261D`, `GC9305` 240×320 LCD, 4 MB NOR Flash, MAUI 11C `ACE_FE_4_V14_20231219`).
+**A modern video player for the Ace MT6261D keypad phone: zoom, landscape, subtitles, H.263 and sidecar audio, loaded into the stock firmware.**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Language: C](https://img.shields.io/badge/language-C99-blue.svg)
+![Target: ARM7EJ-S](https://img.shields.io/badge/target-MT6261D%20ARM7EJ--S-lightgrey.svg)
+
+Native ARM7EJ-S media player and flash hook for the **Ace keypad phone**
+(`MediaTek MT6261D`, `GC9305` 240×320 LCD, 4 MB NOR flash, MAUI 11C `ACE_FE_4_V14_20231219`).
+
+> **No firmware in this repo.** This project ships only its own code. It contains no MediaTek
+> firmware, SDK headers or decompiled code. The flash hook and boot-art tools work on
+> **your own phone's dump** (`dump/ace-mt6261-flash-4mb.bin`, read with
+> [mediatek_flash](https://github.com/ilyakurdyukov/mediatek_flash)); the dump never leaves
+> your machine (`dump/` and `unpacked/` are git-ignored, and the dump holds your IMEI).
+
+## Support
+
+| Item | Status |
+| --- | --- |
+| Ace MT6261D, firmware `ACE_FE_4_V14_20231219` | supported, tested on the phone |
+| Other MT6261 phones / firmware builds | not supported (hook addresses are build-specific) |
+| MJPEG in MP4/MOV/AVI, H.263 baseline in 3GP/MP4/AVI | yes |
+| MPEG-4 Part 2, H.264 | no: convert with `tools/ace_convert.py` |
+| Sidecar audio at 1× | tested on the phone |
+| Sidecar audio at 0.5×/1.5×/2× | host and emulator only |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  conv[tools/ace_convert.py<br/>ffmpeg] -->|clip.mp4 + clip.mp3| card[(SD card)]
+  card --> demux[mp4_demux / avi_demux]
+  demux --> dec[ace_jpeg TJpgDec / h263_dec + vid_seq]
+  dec --> blit[zoom_blit: YUV/RGB565, zoom, landscape, OSD, SRT]
+  blit --> lcd[GC9305 LCD]
+  card --> sync[av_sync: sidecar audio clock]
+  sync --> core[player_core]
+  core --> demux
+  hook[hook/ loader in stock firmware] -->|File manager > Play| core
+```
 
 ## Features
 - **MP4 container demuxer (`src/mp4_demux.c`):** Full ISO-BMFF (`ftyp`/`moov`/`trak`/`mdia`/`minf`/`stbl`/`stsd`/`stts`/`stsc`/`stsz`/`stco`/`co64`/`mdat`) parser for MJPEG-in-MP4 + MP3/AAC/PCM audio with millisecond seeking.
@@ -64,8 +102,8 @@ speed without its sidecar is silent (video on the wall clock). This speed path
 is tested on the host and in the emulator only, not yet on the phone.
 
 ```bash
-nix develop /home/maxmaster/data/proj/itel#kernel -c make module      # -> build/aceplayer.bin + size/RAM report
-nix develop /home/maxmaster/data/proj/itel#kernel -c make emu-module \
+nix develop $ARM_SHELL -c make module      # -> build/aceplayer.bin + size/RAM report
+nix develop $ARM_SHELL -c make emu-module \
     EMU_PYTHON=/path/to/python-with-unicorn                            # real binary via the loader, emulated
 ```
 
@@ -76,8 +114,8 @@ nix develop /home/maxmaster/data/proj/itel#kernel -c make emu-module \
 # and tests/test_edge_cases.c: crafted index/resume/SRT/aspect corner cases)
 make test
 
-# Cross-compile ARM7EJ-S Thumb binary (reusing pinned itel#kernel toolchain)
-nix develop /home/maxmaster/data/proj/itel#kernel -c make arm
+# Cross-compile ARM7EJ-S Thumb binary (ARM_SHELL = any flake providing arm-none-eabi-gcc)
+nix develop $ARM_SHELL -c make arm
 
 # Convert any video for the Ace phone: output-ace.mp4 + output-ace.mp3 (or .amr
 # when the source is a 3GP with AMR-NB audio, copied without re-encoding),
@@ -115,3 +153,16 @@ art is the material-mascot "greet" animation and "idle" face.
 Untracked third-party checkouts: `third_party/mediatek_flash`
 (github.com/ilyakurdyukov/mediatek_flash) and `tools/mtk_fw_tools` (github.com/donnm/mtk_fw_tools).
 `dump/` (the phone's flash, including its NVRAM) and `unpacked/` (extracted firmware) stay local only.
+
+## Roadmap
+
+- Speed-changed sidecar audio verified on the phone.
+- MPEG-4 Part 2 (simple profile) decoding.
+- A firmware-version check in the hook loader that refuses unknown builds.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). `src/vendor/tjpgd` is TJpgDec by ChaN (BSD-style, see
+`src/vendor/tjpgd/VENDORED.txt`). The boot art in `art/boot/` is rendered from
+[material-mascot](https://github.com/maxmaster55/material-mascot) (MIT, same author);
+the H.263 test clips are synthetic (ffmpeg `testsrc2`, `tools/make_h263_fixtures.sh`).

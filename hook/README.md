@@ -16,8 +16,8 @@ against stubs; it does not check the firmware.
 ## Build
 
 ```bash
-nix develop /home/maxmaster/data/proj/itel#kernel -c make -C hook          # loader, player, patch
-nix develop /home/maxmaster/data/proj/itel#kernel -c make -C hook emu-test \
+nix develop $ARM_SHELL -c make -C hook          # loader, player, patch
+nix develop $ARM_SHELL -c make -C hook emu-test \
     EMU_PYTHON="/path/to/venv-with-unicorn/bin/python -I"                  # optional
 ```
 

@@ -42,7 +42,7 @@ build/test_h263: $(CORE_SRCS) $(wildcard src/*.h) tests/test_h263.c
 # -q; acetool.py mkplayer turns the surviving R_ARM_ABS32 words into the
 # loader's relocation list and rejects GOT/PLT or undefined symbols.
 #
-#   nix develop /home/maxmaster/data/proj/itel#kernel -c make module
+#   nix develop $ARM_SHELL -c make module
 HOOK        := hook
 include $(HOOK)/player_common/player.mk
 # On-device failure log to <card>:\acelog.txt (hook/include/ace_log.h, capped
