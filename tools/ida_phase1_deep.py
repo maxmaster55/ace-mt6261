@@ -8,15 +8,16 @@
 from __future__ import annotations
 
 import os
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import sys
 
 os.environ.setdefault("IDADIR", "/opt/ida-pro-9.5")
-os.environ.setdefault("IDAUSR", "/home/maxmaster/.idapro")
+os.environ.setdefault("IDAUSR", os.path.expanduser("~/.idapro"))
 
 import idapro  # type: ignore
 
-IDB_PATH = "/home/maxmaster/data/proj/ace-mt6261/unpacked/ace-mt6261-combined.i64"
-OUT_MD = "/home/maxmaster/data/proj/ace-mt6261/notes/03-phase1-lcd-video-hw.md"
+IDB_PATH = os.path.join(REPO, "unpacked/ace-mt6261-combined.i64")
+OUT_MD = os.path.join(REPO, "notes", "local", "03-phase1-lcd-video-hw.md")
 
 
 def main() -> int:

@@ -1,7 +1,7 @@
 import sys; import os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import mtk_compressed as M
-D='/mnt/data/proj/ace-mt6261/unpacked/decompressed/'
-f=open('/mnt/data/proj/ace-mt6261/dump/ace-mt6261-flash-4mb.bin','rb').read()
+D=__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '../../')+'unpacked/decompressed/'
+f=open(__import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '../../')+'dump/ace-mt6261-flash-4mb.bin','rb').read()
 z=open(D+'zimage_0xF0310000.bin','rb').read()
 print('zimage identity repack == original:', M.repack_zimage(f,z)==f)
 d=open(D+'dcm_17_2001091f_0xF03E5200.bin','rb').read()

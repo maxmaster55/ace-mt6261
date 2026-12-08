@@ -20,3 +20,7 @@ tests/fuzz/bad_*.bin
 /third_party/
 # donnm/mtk_fw_tools checkout (firmware unpack helpers)
 /tools/mtk_fw_tools/
+
+# Decompiler output (IDA/Hex-Rays pseudocode of the stock firmware) is derived
+# from MediaTek's copyrighted code. Keep it local; tools/ida_*.py write here.
+/notes/local/

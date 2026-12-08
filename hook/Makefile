@@ -1,6 +1,6 @@
 # hook/Makefile - stage 1 of the Ace MT6261D player hook.
 #
-#   nix develop /home/maxmaster/data/proj/itel#kernel -c make -C hook
+#   nix develop $ARM_SHELL -c make -C hook
 #
 # Outputs (build/):
 #   loader.elf / loader.bin    XIP loader for flash 0x8F800 (<= 2048 bytes)
