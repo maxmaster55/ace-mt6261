@@ -1,0 +1,22 @@
+# Generated
+/build/
+/hook/build/
+__pycache__/
+*.pyc
+*.su
+tests/fuzz/fuzz
+tests/fuzz/cur.bin
+tests/fuzz/bad_*.bin
+
+# Phone flash dumps: firmware plus this handset's NVRAM (IMEI, calibration). Never publish.
+/dump/
+# Extracted firmware and IDA databases (derived from the dump); keep only the LZMA tools
+/unpacked/*
+!/unpacked/mtk_lzma/
+*.i64
+*.idb
+
+# Third-party tool checkout (see README: Flashing patches)
+/third_party/
+# donnm/mtk_fw_tools checkout (firmware unpack helpers)
+/tools/mtk_fw_tools/

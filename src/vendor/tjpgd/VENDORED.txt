@@ -1,0 +1,16 @@
+TJpgDec R0.03, by ChaN (2021)
+Upstream: https://elm-chan.org/fsw/tjpgd/00index.html (archive tjpgd3.zip)
+
+Copied from an already-vendored local copy (another project in the nix store:
+.../os/vendor/tjpgd, which recorded archive SHA-256
+052fe3efbc9a8be29f31597ad009c5b51a4f6905878eb28569e0ab3d46d0c013, CRLF->LF).
+tjpgd.c and tjpgd.h are byte-identical to that copy (no source modifications):
+  tjpgd.c sha256 2e639069ff0e473996476c3cc4f23f6c00d29d68ccb511df8b4fdeb2001ae680
+  tjpgd.h sha256 f749c560edb1777be79d904b5829b61859abbb7ad08dcd768432f952c65e6575
+tjpgdcnf.h is the local configuration: JD_FORMAT=1 (native-endian RGB565),
+JD_USE_SCALE=1, JD_TBLCLIP=1, JD_FASTDECODE=2, JD_SZBUF=1024.
+License: permissive ChaN terms at the top of tjpgd.c, preserved verbatim.
+
+Why vendored: it is the software MJPEG decoder of the OS-hosted player
+(see src/ace_jpeg.c). The stock MJPEG hardware path is not yet callable from
+the module with a verified API, so this is the baseline decoder.
