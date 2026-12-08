@@ -1,7 +1,7 @@
 # Contributing to ace-mt6261
 
 1. Open an issue first for anything bigger than a small fix.
-2. Branch from `master`, one change per pull request, and run `make test` first.
+2. Branch from `main`, one change per pull request, and run `make test` first.
 3. Add a host test (`tests/`) for every bug fix in the parsers, decoder or player.
 4. **Never commit MediaTek material.** That means no flash dumps (they also hold your
    phone's IMEI and calibration), no extracted firmware (`unpacked/`), no IDA
